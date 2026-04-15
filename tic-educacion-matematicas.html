@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIC, educación y matemáticas</title>
+  <meta name="description" content="TIC, inteligencia artificial e inclusión en la enseñanza de matemáticas en entornos virtuales." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --bg-page: #f7f8fb;
+      --white: #ffffff;
+      --text: #1a1d24;
+      --muted: #5c6370;
+      --accent: #00d1b2;
+      --accent-hover: #00b89e;
+      --border: #e2e6ec;
+      --shadow: 0 18px 50px rgba(26, 29, 36, 0.08);
+      --shadow-soft: 0 10px 40px rgba(0, 209, 178, 0.12);
+      --radius: 20px;
+      --nav-h: 72px;
+      --max: 1140px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      font-family: "Montserrat", system-ui, sans-serif;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg-page);
+      min-height: 100vh;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      padding: 0.75rem 1rem;
+      background: var(--accent);
+      color: var(--white);
+      font-weight: 600;
+      z-index: 1000;
+    }
+    .skip:focus { left: 1rem; top: 1rem; outline: 2px solid var(--text); }
+
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      min-height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: relative;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .brand:hover { color: var(--accent-hover); text-decoration: none; }
+
+    .nav-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      max-width: min(72vw, 640px);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    nav.main-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .main-nav a {
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.5rem 0.75rem;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: color 0.15s, background 0.15s;
+    }
+    .main-nav a:hover,
+    .main-nav a:focus-visible {
+      color: var(--text);
+      background: rgba(0, 209, 178, 0.08);
+      outline: none;
+    }
+    .main-nav a.active {
+      color: var(--accent);
+      font-weight: 600;
+      background: rgba(0, 209, 178, 0.12);
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1.35rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      background: var(--accent);
+      color: var(--white) !important;
+      border: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: background 0.15s, transform 0.15s;
+      text-decoration: none;
+    }
+    .btn-header:hover {
+      background: var(--accent-hover);
+      color: var(--white) !important;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .btn-header:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 0.55rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .menu-toggle span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    @media (max-width: 900px) {
+      .header-inner {
+        flex-wrap: wrap;
+      }
+      .nav-center {
+        position: static;
+        transform: none;
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
+      }
+      .menu-toggle {
+        display: flex;
+        order: 2;
+      }
+      .header-actions {
+        display: none;
+      }
+      nav.main-nav {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.75rem 0 0;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.2s ease;
+      }
+      nav.main-nav.is-open {
+        max-height: 480px;
+        opacity: 1;
+        pointer-events: auto;
+        padding-bottom: 0.5rem;
+      }
+      .main-nav a {
+        padding: 0.65rem 1rem;
+        border-radius: 12px;
+      }
+      .main-nav .btn-header-mobile {
+        display: inline-flex;
+        margin-top: 0.5rem;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .main-nav .btn-header-mobile { display: none; }
+    }
+
+    main { overflow-x: hidden; }
+
+    .hero {
+      scroll-margin-top: calc(var(--nav-h) + 16px);
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem 3rem;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 2rem;
+        text-align: center;
+      }
+      .hero-copy { text-align: center; }
+      .hero-cta { justify-content: center; }
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin: 0 0 0.75rem;
+      color: var(--text);
+      letter-spacing: -0.03em;
+    }
+
+    .hero-tagline {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 1rem;
+    }
+    .hero-tagline span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .hero-copy .lead {
+      margin: 0 0 1.75rem;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 32rem;
+    }
+
+    @media (min-width: 901px) {
+      .hero-copy .lead { margin-left: 0; }
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+      box-shadow: var(--shadow-soft);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: var(--white);
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--text);
+      color: var(--text);
+    }
+    .btn-ghost:hover {
+      background: rgba(26, 29, 36, 0.04);
+      text-decoration: none;
+    }
+
+    .hero-visual-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-card svg {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+    }
+
+    .hero-card.hero-card--image {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .hero-card.hero-card--image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sections-wrap {
+      background: var(--bg);
+      padding: 3rem 0 4rem;
+    }
+
+    .sections-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .cases {
+      scroll-margin-top: calc(var(--nav-h) + 16px);
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .cases-head {
+      text-align: center;
+      margin: 0 auto 1.6rem;
+      max-width: 52rem;
+    }
+
+    .cases-head h2 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .cases-head p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 980px) {
+      .cases-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .cases { padding-bottom: 2.25rem; }
+      .cases-grid { grid-template-columns: 1fr; }
+    }
+
+    .case-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 8px 26px rgba(26, 29, 36, 0.06);
+      overflow: hidden;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      min-height: 100%;
+    }
+
+    .case-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 50px rgba(26, 29, 36, 0.10);
+      border-color: rgba(0, 209, 178, 0.35);
+    }
+
+    .case-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .case-media {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      background: linear-gradient(135deg, rgba(0, 209, 178, 0.22), rgba(0, 209, 178, 0.06));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.02);
+    }
+
+    .case-body {
+      padding: 1.15rem 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .case-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .case-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .case-kicker {
+      margin: 0 0 0.25rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(92, 99, 112, 0.9);
+      font-weight: 700;
+    }
+
+    section.content-section {
+      scroll-margin-top: calc(var(--nav-h) + 16px);
+      margin-bottom: 2rem;
+    }
+    section.content-section:last-of-type { margin-bottom: 0; }
+
+    .section-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2rem;
+      box-shadow: 0 4px 24px rgba(26, 29, 36, 0.04);
+    }
+
+    .section-card h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+      font-weight: 800;
+      margin: 0 0 0.5rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.55rem;
+      border-radius: 8px;
+      background: rgba(0, 209, 178, 0.15);
+      color: var(--accent-hover);
+    }
+
+    .section-card .intro {
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+      font-size: 1rem;
+    }
+
+    .section-card ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--text);
+    }
+    .section-card li { margin-bottom: 0.6rem; }
+    .section-card li::marker { color: var(--accent); }
+
+    footer.site-footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 2rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+
+    .fab-chat {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 90;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .fab-chat:hover {
+      transform: scale(1.05);
+      box-shadow: 0 12px 40px rgba(26, 29, 36, 0.12);
+    }
+    .fab-chat:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 29, 36, 0.62);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      display: none;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop.is-open { display: grid; place-items: center; }
+
+    .modal {
+      width: min(920px, 100%);
+      max-height: min(82vh, 740px);
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 22px 70px rgba(0, 0, 0, 0.25);
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .modal-hero {
+      height: clamp(160px, 26vw, 260px);
+      background: linear-gradient(135deg, rgba(0, 209, 178, 0.25), rgba(255, 255, 255, 1));
+      overflow: hidden;
+    }
+
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.03);
+    }
+
+    .modal-body {
+      padding: 1.4rem 1.6rem 1.6rem;
+      overflow: auto;
+    }
+
+    .modal-title {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .modal-meta {
+      margin: 0 0 1.1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .modal-section-title {
+      margin: 1.2rem 0 0.35rem;
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      z-index: 5;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(26, 29, 36, 0.18);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .modal-close:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.98); }
+
+    .modal-close:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenido">Ir al contenido</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="brand" id="logo-link">TIC Edu</a>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-center">
+        <nav class="main-nav" id="main-nav" aria-label="Principal">
+        </nav>
+      </div>
+      <div class="header-actions">
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero scroll-section" id="inicio" aria-label="Presentación">
+      <div class="hero-copy">
+        <h1>TIC, Educación y Matemáticas</h1>
+        <p class="hero-tagline"><span>Quienes Somos</span></p>
+        <p class="lead">
+          Somos Camila Jauregui y Marcela Rincón, docentes comprometidas con la transformación de la educación a través del uso de las tecnologías. Camila es Licenciada en Pedagogía Infantil, egresada de la Universidad de Pamplona, y se desempeña en el nivel de educación primaria, donde orienta procesos formativos centrados en el desarrollo integral de los niños. Por su parte, Marcela es Licenciada en Matemáticas, graduada de la Universidad Francisco de Paula Santander, y ejerce su labor docente en educación secundaria, promoviendo el pensamiento lógico y el aprendizaje significativo de las matemáticas.
+        </p>
+        <p class="lead">
+          Actualmente, ambas nos encontramos cursando la Maestría en TIC aplicadas a la educación en la Universidad Francisco de Paula Santander, fortaleciendo nuestras competencias pedagógicas y digitales para responder a los retos de la educación contemporánea. Nos identificamos institucionalmente con los códigos 2470637 y 2470592, respectivamente.
+        </p>
+        <p class="lead">
+          Este espacio nace como una iniciativa académica y reflexiva en la que articulamos nuestras experiencias docentes, saberes disciplinares y el uso de las TIC, con el propósito de compartir ideas, estrategias y aprendizajes que contribuyan a una educación más inclusiva, innovadora y significativa.
+        </p>
+      </div>
+      <div class="hero-visual-wrap">
+        <div class="hero-card hero-card--image">
+          <img
+            src="https://res.cloudinary.com/dxjxyu90m/image/upload/v1776256339/marcela_yjetwk.jpg"
+            alt="Marcela y Camila"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="cases scroll-section" id="categorias" aria-labelledby="h-categorias">
+      <header class="cases-head">
+        <h2 id="h-categorias">Categorías</h2>
+        <p>Explora los temas principales .</p>
+      </header>
+
+      <div class="cases-grid" role="list">
+        <a class="case-card js-case" role="listitem" href="#tic-tiempo" data-case="tic-tiempo">
+          <div class="case-media" aria-hidden="true">
+            <img alt="" src="https://res.cloudinary.com/dxjxyu90m/image/upload/v1776257485/tic_uzbu9o.jpg" loading="lazy" decoding="async" />
+          </div>
+          <div class="case-body">
+            <p class="case-kicker"></p>
+            <h3 class="case-title">TIC y educación en matemáticas: la importancia del manejo del tiempo en entornos virtuales</h3>
+            <p class="case-desc">Hábitos, planificación y estrategias para aprender matemáticas en entornos digitales sin saturación.</p>
+          </div>
+        </a>
+
+        <a class="case-card js-case" role="listitem" href="#ia-matematicas" data-case="ia-matematicas">
+          <div class="case-media" aria-hidden="true">
+            <img alt="" src="https://res.cloudinary.com/dxjxyu90m/image/upload/v1776259999/2_cd3jge.png" loading="lazy" decoding="async" />
+          </div>
+          <div class="case-body">
+            <p class="case-kicker"></p>
+            <h3 class="case-title">Inteligencia Artificial y educación en matemáticas</h3>
+            <p class="case-desc">Uso responsable de IA para practicar, explicar y personalizar ejercicios sin reemplazar el razonamiento.</p>
+          </div>
+        </a>
+
+        <a class="case-card js-case" role="listitem" href="#inclusion" data-case="inclusion">
+          <div class="case-media" aria-hidden="true">
+            <img alt="" src="https://res.cloudinary.com/dxjxyu90m/image/upload/v1776257716/3_ngluio.jpg" loading="lazy" decoding="async" />
+          </div>
+          <div class="case-body">
+            <p class="case-kicker"></p>
+            <h3 class="case-title">Inclusión, TIC y educación en matemáticas: el reto del manejo del tiempo en entornos virtuales</h3>
+            <p class="case-desc">Diseño universal, flexibilidad y apoyos para que todos puedan aprender matemáticas en línea.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" id="contacto">
+    <p><strong style="color: var(--text);"></strong> · </p>
+    <p style="margin-top: 0.75rem;">TIC, educación y matemáticas · <span id="year"></span></p>
+  </footer>
+
+  <div class="modal-backdrop" id="case-modal" role="dialog" aria-modal="true" aria-labelledby="case-modal-title" aria-hidden="true">
+    <div class="modal" tabindex="-1">
+      <button type="button" class="modal-close" id="case-modal-close" aria-label="Cerrar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="modal-hero" aria-hidden="true">
+        <img id="case-modal-image" alt="" />
+      </div>
+
+      <div class="modal-body">
+        <h3 class="modal-title" id="case-modal-title"></h3>
+        <div class="modal-meta" id="case-modal-meta"></div>
+        <div id="case-modal-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var nav = document.getElementById("main-nav");
+      var toggle = document.getElementById("menu-toggle");
+      var links = nav.querySelectorAll("a[href^='#']");
+      var sections = document.querySelectorAll(".scroll-section[id]");
+
+      var modal = document.getElementById("case-modal");
+      var modalClose = document.getElementById("case-modal-close");
+      var modalTitle = document.getElementById("case-modal-title");
+      var modalMeta = document.getElementById("case-modal-meta");
+      var modalImage = document.getElementById("case-modal-image");
+      var modalContent = document.getElementById("case-modal-content");
+      var lastFocus = null;
+
+      var cases = {
+        "tic-tiempo": {
+          title: "TIC y educación en matemáticas: la importancia del manejo del tiempo en entornos virtuales",
+          meta: [
+
+          ],
+          objective: "El uso de las Tecnologías de la Información y la Comunicación (TIC) en la enseñanza de las matemáticas ha transformado la manera en que los estudiantes aprenden, permitiendo el acceso a recursos interactivos, plataformas virtuales y herramientas que favorecen la comprensión de conceptos complejos. Sin embargo, uno de los mayores retos en estos entornos es el adecuado manejo del tiempo por parte de los estudiantes.<P>En la educación virtual, el aprendizaje de las matemáticas exige mayor autonomía, disciplina y organización. A diferencia de la educación tradicional, el estudiante debe planificar sus horarios, establecer rutinas de estudio y distribuir el tiempo entre la comprensión teórica, la práctica de ejercicios y la resolución de problemas. Sin una adecuada gestión del tiempo, es común que se generen retrasos, dificultades en la comprensión y desmotivación.<P>Por ello, es fundamental promover estrategias como la planificación semanal, el uso de agendas digitales, la división de tareas en objetivos pequeños y el aprovechamiento de herramientas TIC que permiten monitorear el progreso. De esta manera, no solo se fortalece el aprendizaje matemático, sino también habilidades clave como la autorregulación y la responsabilidad.<P>En conclusión, las TIC potencian la enseñanza de las matemáticas, pero su efectividad depende en gran medida de la capacidad del estudiante para gestionar su tiempo de manera eficiente en entornos virtuales.",
+          points: []
+        },
+        "ia-matematicas": {
+          title: "Inteligencia artificial en matemáticas",
+          meta: [
+            "<strong>",
+            "<strong>"
+          ],
+          objective: "La Inteligencia Artificial (IA) está transformando la enseñanza de las matemáticas al ofrecer herramientas capaces de personalizar el aprendizaje, adaptar contenidos según el ritmo del estudiante y brindar retroalimentación inmediata. Plataformas con IA permiten identificar dificultades específicas y proponer ejercicios adecuados, facilitando una comprensión más profunda de los conceptos matemáticos.<P>Sin embargo, en los entornos virtuales, uno de los principales retos sigue siendo el manejo del tiempo por parte de los estudiantes. Aunque la IA optimiza el proceso de aprendizaje, no reemplaza la necesidad de organización, disciplina y autonomía. El estudiante debe distribuir su tiempo entre la interacción con plataformas inteligentes, la práctica constante y la reflexión sobre los resultados obtenidos.<P>El uso adecuado del tiempo se vuelve aún más relevante cuando se emplean herramientas de IA, ya que estas pueden generar una gran cantidad de información y actividades. Por ello, es importante que los estudiantes establezcan rutinas, definan metas claras y utilicen estrategias como la planificación de horarios y el seguimiento de su progreso para evitar la sobrecarga o el uso superficial de estas tecnologías.<P>En conclusión, la Inteligencia Artificial potencia significativamente la enseñanza de las matemáticas, pero su impacto depende en gran medida de la capacidad del estudiante para gestionar su tiempo de forma eficiente, asegurando un aprendizaje significativo y autónomo en entornos digitales..",
+          points: []
+        },
+        "inclusion": {
+          title: "Inclusión, TIC y educación matemática",
+          meta: [
+            "<strong>",
+            "<strong>"
+          ],
+          objective: "La integración de las Tecnologías de la Información y la Comunicación (TIC) en la educación matemática ha abierto nuevas posibilidades para promover la inclusión, permitiendo que estudiantes con diferentes ritmos, estilos y necesidades accedan a contenidos adaptados y recursos interactivos. En este contexto, herramientas digitales e incluso aplicaciones basadas en inteligencia artificial favorecen un aprendizaje más personalizado y significativo.<P>No obstante, uno de los principales desafíos en los entornos virtuales no radica únicamente en el acceso a la tecnología, sino en el manejo adecuado del tiempo. La flexibilidad que ofrecen las TIC puede convertirse en una dificultad si los estudiantes no desarrollan habilidades de organización, autonomía y autorregulación.<P>En la educación matemática, donde la práctica constante es fundamental, gestionar el tiempo de manera eficiente permite equilibrar la exploración de recursos digitales, la resolución de ejercicios y la reflexión sobre los procesos de aprendizaje. Por ello, fomentar estrategias como la planificación de horarios, el establecimiento de metas y el seguimiento del progreso resulta clave para garantizar una verdadera inclusión educativa.<P>En síntesis, las TIC potencian la enseñanza de las matemáticas desde una perspectiva inclusiva, pero su impacto dependerá en gran medida de la capacidad de los estudiantes para gestionar su tiempo y asumir un rol activo en su aprendizaje.",
+          points: []
+        }
+      };
+
+      function renderModal(caseKey, imgSrc) {
+        var data = cases[caseKey];
+        if (!data) return;
+
+        modalTitle.textContent = data.title;
+        modalMeta.innerHTML = (data.meta || []).map(function (m) { return "<div>" + m + "</div>"; }).join("");
+        modalImage.src = imgSrc || "";
+        modalImage.style.display = imgSrc ? "block" : "none";
+
+        var obj = (data.objective || "").replace(/\n\n/g, "</p><p style='margin:0;color:var(--muted)'>");
+        var points = (data.points || []);
+        var list = points.map(function (p) { return "<li>" + p + "</li>"; }).join("");
+        modalContent.innerHTML =
+          "<h4 class='modal-section-title'>Objetivo</h4>" +
+          "<p style='margin:0;color:var(--muted)'>" + obj + "</p>" +
+          (points.length
+            ? ("<h4 class='modal-section-title'>Puntos clave</h4>" +
+              "<ul style='margin:0;padding-left:1.2rem'>" + list + "</ul>")
+            : "");
+      }
+
+      function openModal(caseKey, imgSrc) {
+        lastFocus = document.activeElement;
+        renderModal(caseKey, imgSrc);
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        modalClose.focus();
+      }
+
+      function closeModal() {
+        if (!modal.classList.contains("is-open")) return;
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+      }
+
+      function setMenuOpen(open) {
+        nav.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      }
+
+      toggle.addEventListener("click", function () {
+        setMenuOpen(!nav.classList.contains("is-open"));
+      });
+
+      links.forEach(function (link) {
+        link.addEventListener("click", function () {
+          if (window.matchMedia("(max-width: 900px)").matches) {
+            setMenuOpen(false);
+          }
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!nav.classList.contains("is-open")) return;
+        var inner = document.querySelector(".header-inner");
+        if (inner && !inner.contains(e.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.querySelectorAll(".js-case").forEach(function (card) {
+        card.addEventListener("click", function (e) {
+          e.preventDefault();
+          var key = card.getAttribute("data-case");
+          var img = card.querySelector(".case-media img");
+          openModal(key, img ? img.getAttribute("src") : "");
+        });
+      });
+
+      modalClose.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+      });
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModal();
+      });
+
+      function currentSectionId() {
+        var navH = 72;
+        var id = "";
+        sections.forEach(function (sec) {
+          var top = sec.getBoundingClientRect().top;
+          if (top - navH <= 48) id = sec.id;
+        });
+        return id;
+      }
+
+      function updateActiveNav() {
+        var active = currentSectionId();
+        links.forEach(function (a) {
+          var href = a.getAttribute("href");
+          if (!href || href.charAt(0) !== "#") return;
+          var hash = href.slice(1);
+          a.classList.toggle("active", hash === active);
+        });
+      }
+
+      var scrollTimer;
+      window.addEventListener("scroll", function () {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(updateActiveNav, 50);
+      }, { passive: true });
+      updateActiveNav();
+
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      document.getElementById("logo-link").addEventListener("click", function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        history.replaceState(null, "", "");
+      });
+    })();
+  </script>
+</body>
+</html>
